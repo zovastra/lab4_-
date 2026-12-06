@@ -1,0 +1,90 @@
+#include <stdio.h>
+#include <stdbool.h>
+#include <math.h>
+
+#define MAX_N 10
+#define EPS 1e-7
+
+bool is_equal(double a, double b) {
+    return fabs(a - b) < EPS;
+}
+
+void print_matrix(double A[MAX_N][MAX_N], int n) {
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            printf("%7.2f ", A[i][j]);
+        }
+        printf("\n");
+    }
+    printf("\n");
+    for (int i = 0; i < n; i++) {
+        printf("%.2f ", A[i][i]);
+    }
+    printf("\n\n");
+}
+
+int binary_search_leftmost_descending(double A[MAX_N][MAX_N], int n, double X, int *steps) {
+    int left = 0;
+    int right = n - 1;
+    int result = -1;
+    *steps = 0;
+
+    while (left <= right) {
+        (*steps)++;
+        int mid = left + (right - left) / 2;
+
+        if (is_equal(A[mid][mid], X)) {
+            result = mid;
+            right = mid - 1;
+        } else if (A[mid][mid] < X) {
+            right = mid - 1;
+        } else {
+            left = mid + 1;
+        }
+    }
+
+    return result;
+}
+
+int linear_search_on_diagonal(double A[MAX_N][MAX_N], int n, double X, int *steps) {
+    *steps = 0;
+    for (int i = 0; i < n; i++) {
+        (*steps)++;
+        if (is_equal(A[i][i], X)) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int main(void) {
+    int n = 8;
+
+    double A[MAX_N][MAX_N] = {
+        { 9.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0},
+        { 1.0,  7.5,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0},
+        { 2.0,  3.0,  5.0,  0.0,  0.0,  0.0,  0.0,  0.0},
+        { 4.0,  1.0,  2.0,  5.0,  0.0,  0.0,  0.0,  0.0},
+        { 6.0,  5.0,  1.0,  8.0,  5.0,  0.0,  0.0,  0.0},
+        { 3.0,  2.0,  4.0,  1.0,  7.0,  3.2,  0.0,  0.0},
+        { 8.0,  9.0,  1.0,  2.0,  3.0,  4.0,  1.0,  0.0},
+        { 5.0,  4.0,  3.0,  2.0,  1.0,  0.0,  9.0,  0.0}
+    };
+
+    print_matrix(A, n);
+
+    double test_cases[] = {9.0, 5.0, 0.0, 4.4};
+    int num_tests = sizeof(test_cases) / sizeof(test_cases[0]);
+
+    for (int t = 0; t < num_tests; t++) {
+        double X = test_cases[t];
+        int bs_steps = 0, ls_steps = 0;
+
+        int index = binary_search_leftmost_descending(A, n, X, &bs_steps);
+        linear_search_on_diagonal(A, n, X, &ls_steps);
+
+        printf("%.2f: %d %d | %d %d\n", X, index, index, bs_steps, ls_steps);
+    }
+
+    return 0;
+}
